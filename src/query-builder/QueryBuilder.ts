@@ -75,11 +75,18 @@ export abstract class QueryBuilder<Entity extends ObjectLiteral> {
      */
     protected parentQueryBuilder: QueryBuilder<any>
 
-    /** 分表函数 */
+    /** shardingTableFunction */
     protected shardingTableFunction?: (
         tablePath: string,
         metadata?: EntityMetadata,
     ) => string | null | undefined
+
+    protected loggingFunction?: (
+        sql: string,
+        parameters: any,
+        result?: any,
+    ) => void
+
     /**
      * Memo to help keep place of current parameter index for `createParameter`
      */
@@ -161,6 +168,11 @@ export abstract class QueryBuilder<Entity extends ObjectLiteral> {
     ) {
         if (!func) return this
         this.shardingTableFunction = func
+        return this
+    }
+
+    setLogging(func?: (sql: string, parameters: any, result: any) => void) {
+        this.loggingFunction = func
         return this
     }
 

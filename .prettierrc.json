@@ -1,5 +1,6 @@
 {
-  "arrowParens": "always",
-  "semi": false,
-  "trailingComma": "all"
+    "arrowParens": "always",
+    "semi": false,
+    "tabWidth": 4,
+    "trailingComma": "all"
 }

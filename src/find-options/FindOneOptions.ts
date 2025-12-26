@@ -121,4 +121,7 @@ export interface FindOneOptions<Entity = any> {
         tablePath: string,
         metadata?: EntityMetadata,
     ) => string | undefined | null
+
+    /** current operate logger function for debug */
+    logging?: (sql: string, params: any, result?: any) => void
 }

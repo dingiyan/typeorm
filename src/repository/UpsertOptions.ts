@@ -20,4 +20,5 @@ export interface UpsertOptions<Entity> extends InsertOrUpdateOptions {
      */
     upsertType?: UpsertType
     shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+    logging?: FindOneOptions["logging"]
 }

@@ -3151,6 +3151,9 @@ export class SelectQueryBuilder<Entity extends ObjectLiteral>
                 this.findOptions.shardingTableFunction,
             )
         }
+        if (this.findOptions.logging) {
+            this.setLogging(this.findOptions.logging)
+        }
         if (this.expressionMap.mainAlias!.metadata) {
             if (this.findOptions.relationLoadStrategy) {
                 this.expressionMap.relationLoadStrategy =
@@ -3882,6 +3885,10 @@ export class SelectQueryBuilder<Entity extends ObjectLiteral>
                 }
                 cacheError = true
             }
+        }
+
+        if (typeof this.loggingFunction === "function") {
+            this.loggingFunction(sql, parameters)
         }
 
         const results = await queryRunner.query(sql, parameters, true)

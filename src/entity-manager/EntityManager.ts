@@ -700,11 +700,13 @@ export class EntityManager {
             | QueryDeepPartialEntity<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<InsertResult> {
         return this.createQueryBuilder()
             .insert()
             .setShardingTableFunction(options?.shardingTableFunction)
+            .setLogging(options?.logging)
             .into(target)
             .values(entity)
             .execute()
@@ -755,6 +757,7 @@ export class EntityManager {
         return this.createQueryBuilder()
             .insert()
             .setShardingTableFunction(options?.shardingTableFunction)
+            .setLogging(options?.logging)
             .into(target)
             .values(entities)
             .orUpdate(
@@ -796,6 +799,7 @@ export class EntityManager {
         partialEntity: QueryDeepPartialEntity<Entity>,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<UpdateResult> {
         // if user passed empty criteria or empty list of criterias, then throw an error
@@ -811,6 +815,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .update(target)
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .set(partialEntity)
                 .whereInIds(criteria)
                 .execute()
@@ -818,6 +823,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .update(target)
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .set(partialEntity)
                 .where(criteria)
                 .execute()
@@ -862,6 +868,7 @@ export class EntityManager {
             | any,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<DeleteResult> {
         // if user passed empty criteria or empty list of criterias, then throw an error
@@ -877,6 +884,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .delete()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .whereInIds(criteria)
                 .execute()
@@ -884,6 +892,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .delete()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .where(criteria)
                 .execute()
@@ -924,6 +933,7 @@ export class EntityManager {
             | any,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<UpdateResult> {
         // if user passed empty criteria or empty list of criterias, then throw an error
@@ -939,6 +949,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .softDelete()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .whereInIds(criteria)
                 .execute()
@@ -946,6 +957,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .softDelete()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .where(criteria)
                 .execute()
@@ -973,6 +985,7 @@ export class EntityManager {
             | any,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<UpdateResult> {
         // if user passed empty criteria or empty list of criterias, then throw an error
@@ -988,6 +1001,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .restore()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .whereInIds(criteria)
                 .execute()
@@ -995,6 +1009,7 @@ export class EntityManager {
             return this.createQueryBuilder()
                 .restore()
                 .setShardingTableFunction(options?.shardingTableFunction)
+                .setLogging(options?.logging)
                 .from(targetOrEntity)
                 .where(criteria)
                 .execute()
@@ -1026,6 +1041,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<boolean> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1033,6 +1049,7 @@ export class EntityManager {
             .setFindOptions({
                 where,
                 shardingTableFunction: options?.shardingTableFunction,
+                logging: options?.logging,
             })
             .getExists()
     }
@@ -1064,6 +1081,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging?: FindOneOptions["logging"]
         },
     ): Promise<number> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1071,6 +1089,7 @@ export class EntityManager {
             .setFindOptions({
                 where,
                 shardingTableFunction: options?.shardingTableFunction,
+                logging: options?.logging,
             })
             .getCount()
     }
@@ -1084,6 +1103,7 @@ export class EntityManager {
         where?: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<number | null> {
         return this.callAggregateFun(
@@ -1104,6 +1124,7 @@ export class EntityManager {
         where?: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<number | null> {
         return this.callAggregateFun(
@@ -1124,6 +1145,7 @@ export class EntityManager {
         where?: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<number | null> {
         return this.callAggregateFun(
@@ -1144,6 +1166,7 @@ export class EntityManager {
         where?: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<number | null> {
         return this.callAggregateFun(
@@ -1162,6 +1185,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[] = {},
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<number | null> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1178,6 +1202,7 @@ export class EntityManager {
         qb.setFindOptions({
             where,
             shardingTableFunction: options?.shardingTableFunction,
+            logging: options?.logging,
         })
 
         const alias = qb.alias
@@ -1218,6 +1243,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<Entity[]> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1258,6 +1284,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<[Entity[], number]> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1284,6 +1311,7 @@ export class EntityManager {
         ids: any[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<Entity[]> {
         // if no ids passed, no need to execute a query - just return an empty array of values
@@ -1296,6 +1324,7 @@ export class EntityManager {
         )
             .andWhereInIds(ids)
             .setShardingTableFunction(options?.shardingTableFunction)
+            .setLogging(options?.logging)
             .getMany()
     }
 
@@ -1339,6 +1368,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<Entity | null> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1349,6 +1379,7 @@ export class EntityManager {
                 where,
                 take: 1,
                 shardingTableFunction: options?.shardingTableFunction,
+                logging: options?.logging,
             })
             .getOne()
     }
@@ -1368,6 +1399,7 @@ export class EntityManager {
         id: number | string | Date | ObjectId,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<Entity | null> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1377,6 +1409,7 @@ export class EntityManager {
             .setFindOptions({
                 take: 1,
                 shardingTableFunction: options?.shardingTableFunction,
+                logging: options?.logging,
             })
             .whereInIds(metadata.ensureEntityIdMap(id))
             .getOne()
@@ -1411,6 +1444,7 @@ export class EntityManager {
         where: FindOptionsWhere<Entity> | FindOptionsWhere<Entity>[],
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            logging: FindOneOptions["logging"]
         },
     ): Promise<Entity> {
         return this.findOneBy<Entity>(entityClass as any, where, options).then(
@@ -1475,6 +1509,8 @@ export class EntityManager {
         value: number | string,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            /** current operate logger function for debug */
+            logging?: (sql: string, params: any, result: any) => void
         },
     ): Promise<UpdateResult> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1501,6 +1537,7 @@ export class EntityManager {
         return this.createQueryBuilder<Entity>(entityClass as any, "entity")
             .update(entityClass)
             .setShardingTableFunction(options?.shardingTableFunction)
+            .setLogging(options?.logging)
             .set(values)
             .where(conditions)
             .execute()
@@ -1516,6 +1553,8 @@ export class EntityManager {
         value: number | string,
         options?: {
             shardingTableFunction?: FindOneOptions["shardingTableFunction"]
+            /** current operate logger function for debug */
+            logging?: (sql: string, params: any, result: any) => void
         },
     ): Promise<UpdateResult> {
         const metadata = this.connection.getMetadata(entityClass)
@@ -1542,6 +1581,7 @@ export class EntityManager {
         return this.createQueryBuilder<Entity>(entityClass as any, "entity")
             .update(entityClass)
             .setShardingTableFunction(options?.shardingTableFunction)
+            .setLogging(options?.logging)
             .set(values)
             .where(conditions)
             .execute()

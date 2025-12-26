@@ -38,4 +38,7 @@ export interface RemoveOptions {
         tablePath: string,
         metadata?: EntityMetadata,
     ) => string | undefined | null
+
+    /** logging temp function for current query debug */
+    logging?: (sql: string, parameters?: any[], result?: any) => void
 }

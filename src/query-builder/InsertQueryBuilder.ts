@@ -162,7 +162,9 @@ export class InsertQueryBuilder<
             const sql = statements.filter((s) => s != null).join(";\n\n")
 
             const queryResult = await queryRunner.query(sql, parameters, true)
-
+            if (typeof this.loggingFunction === "function") {
+                this.loggingFunction(sql, parameters, queryResult)
+            }
             const insertResult = InsertResult.from(queryResult)
 
             // console.timeEnd(".query execution by database");

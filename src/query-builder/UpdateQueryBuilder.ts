@@ -142,8 +142,15 @@ export class UpdateQueryBuilder<Entity extends ObjectLiteral>
             const [updateSql, parameters] = this.getQueryAndParameters()
 
             const statements = [declareSql, updateSql, selectOutputSql]
+            const statementStr = statements
+                .filter((sql) => sql != null)
+                .join(";\n\n")
+
+            if (typeof this.loggingFunction === "function") {
+                this.loggingFunction(statementStr, parameters)
+            }
             const queryResult = await queryRunner.query(
-                statements.filter((sql) => sql != null).join(";\n\n"),
+                statementStr,
                 parameters,
                 true,
             )

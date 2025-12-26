@@ -73,6 +73,9 @@ export class DeleteQueryBuilder<Entity extends ObjectLiteral>
                 )
             }
 
+            if (typeof this.loggingFunction === "function") {
+                this.loggingFunction(sql, parameters)
+            }
             // execute query
             const queryResult = await queryRunner.query(sql, parameters, true)
             const deleteResult = DeleteResult.from(queryResult)

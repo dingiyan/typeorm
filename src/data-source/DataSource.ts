@@ -529,7 +529,6 @@ export class DataSource {
         query: string,
         parameters?: any[],
         queryRunner?: QueryRunner,
-        useStructuredResult?: boolean,
     ): Promise<T> {
         if (InstanceChecker.isMongoEntityManager(this.manager))
             throw new TypeORMError(`Queries aren't supported by MongoDB.`)

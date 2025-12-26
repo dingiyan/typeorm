@@ -104,6 +104,10 @@ export class SoftDeleteQueryBuilder<Entity extends ObjectLiteral>
             // execute update query
             const [sql, parameters] = this.getQueryAndParameters()
 
+            if (typeof this.loggingFunction === "function") {
+                this.loggingFunction(sql, parameters)
+            }
+
             const queryResult = await queryRunner.query(sql, parameters, true)
             const updateResult = UpdateResult.from(queryResult)
 

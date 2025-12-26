@@ -438,6 +438,7 @@ export class SubjectExecutor {
                         .setShardingTableFunction(
                             this.options?.shardingTableFunction,
                         )
+                        .setLogging(this.options?.logging)
                         .into(subjects[0].metadata.target)
                         .values(bulkInsertMaps)
                         .updateEntity(
@@ -473,6 +474,7 @@ export class SubjectExecutor {
                             .setShardingTableFunction(
                                 this.options?.shardingTableFunction,
                             )
+                            .setLogging(this.options?.logging)
                             .into(subject.metadata.target)
                             .values(subject.insertedValueSet)
                             .updateEntity(
@@ -609,7 +611,7 @@ export class SubjectExecutor {
                     .setShardingTableFunction(
                         this.options?.shardingTableFunction,
                     )
-
+                    .setLogging(this.options?.logging)
                     .set(updateMap)
                     .updateEntity(
                         this.options && this.options.reload === false
@@ -728,6 +730,7 @@ export class SubjectExecutor {
                     .setShardingTableFunction(
                         this.options?.shardingTableFunction,
                     )
+                    .setLogging(this.options?.logging)
 
                     .from(subjects[0].metadata.target)
                     .where(deleteMaps)
@@ -824,6 +827,7 @@ export class SubjectExecutor {
                         .setShardingTableFunction(
                             this.options?.shardingTableFunction,
                         )
+                        .setLogging(this.options?.logging)
                         .softDelete()
                         .from(subject.metadata.target)
                         .updateEntity(
@@ -950,7 +954,7 @@ export class SubjectExecutor {
                         .setShardingTableFunction(
                             this.options?.shardingTableFunction,
                         )
-
+                        .setLogging(this.options?.logging)
                         .restore()
                         .from(subject.metadata.target)
                         .updateEntity(
