@@ -677,60 +677,18 @@ export class SqlServerQueryRunner
 
         // add table comment for mssql
         if (table.comment) {
-            const upsql = `	IF ((SELECT COUNT(*) FROM ::fn_listextendedproperty('MS_Description',
-				'SCHEMA', N'${schemaName}',
-				'TABLE', N'${table.name}',null,null
-				 )) > 0)
-					EXEC sp_updateextendedproperty
-                    'MS_Description', N'${table.comment}',
-                    'SCHEMA', N'${schemaName}',
-                    'TABLE', N'${table.name}'
-
-				ELSE
-					EXEC sp_addextendedproperty
-                    'MS_Description', N'${table.comment}',
-                    'SCHEMA', N'${schemaName}',
-                    'TABLE', N'${table.name}'
-				`
-            upQueries.push(new Query(upsql))
-            const downsql = `EXEC sp_dropextendedproperty
-				'MS_Description',
-				'SCHEMA', N'${schemaName}',
-				'TABLE', N'${table.name}'
-                `
-            downQueries.push(new Query(downsql))
+            const { up, down } = this.getTableCommentSql(schemaName, table)
+            upQueries.push(up)
+            downQueries.push(down)
         }
 
         // add column comments for mssql
-        for (const column of table.columns) {
-            if (!column.comment) continue
-            const upsql = `	IF ((SELECT COUNT(*) FROM ::fn_listextendedproperty('MS_Description',
-                    'SCHEMA', N'${schemaName}',
-                    'TABLE', N'${table.name}','COLUMN',N'${column.name}'
-                    )) > 0)
-                        EXEC sp_updateextendedproperty
-                        'MS_Description', N'${column.comment}',
-                        'SCHEMA', N'${schemaName}',
-                        'TABLE', N'${table.name}',
-                        'COLUMN',N'${column.name}'
-
-                        ELSE
-                        EXEC sp_addextendedproperty
-                        'MS_Description', N'${column.comment}',
-                        'SCHEMA', N'${schemaName}',
-                        'TABLE', N'${table.name}',
-                        'COLUMN',N'${column.name}'`
-
-            upQueries.push(new Query(upsql))
-
-            const downsql = `EXEC sp_dropextendedproperty
-                    'MS_Description',
-                    'SCHEMA', N'${schemaName}',
-                    'TABLE', N'${table.name}',
-                    'COLUMN',N'${column.name}'
-                    `
-            downQueries.push(new Query(downsql))
-        }
+        const colCommentsQuery = this.getTableColumnCommentSql(
+            schemaName,
+            table,
+        )
+        upQueries.push(...colCommentsQuery.up)
+        downQueries.push(...colCommentsQuery.down)
 
         await this.executeQueries(upQueries, downQueries)
     }
@@ -1247,6 +1205,17 @@ export class SqlServerQueryRunner
 
             upQueries.push(insertQuery)
             downQueries.push(deleteQuery)
+        }
+
+        // add comment
+        if (column.comment) {
+            const schemaName = await this.getCurrentSchema()
+
+            const sql = this.getColumnCommentSql(schemaName, table, column)
+            if (sql) {
+                upQueries.push(sql.up)
+                downQueries.push(sql.down)
+            }
         }
 
         await this.executeQueries(upQueries, downQueries)
@@ -1946,6 +1915,21 @@ export class SqlServerQueryRunner
                 }
             }
 
+            // add comment
+            if (newColumn.comment) {
+                const schemaName = await this.getCurrentSchema()
+
+                const sql = this.getColumnCommentSql(
+                    schemaName,
+                    table,
+                    newColumn,
+                )
+                if (sql) {
+                    upQueries.push(sql.up)
+                    downQueries.push(sql.down)
+                }
+            }
+
             await this.executeQueries(upQueries, downQueries)
             this.replaceCachedTable(table, clonedTable)
         }
@@ -2147,6 +2131,15 @@ export class SqlServerQueryRunner
 
             upQueries.push(deleteQuery)
             downQueries.push(insertQuery)
+        }
+
+        if (column.comment) {
+            const schema = await this.getCurrentSchema()
+            const sql = this.getColumnCommentSql(schema, table, column)
+            if (sql) {
+                upQueries.push(sql.down)
+                downQueries.push(sql.up)
+            }
         }
 
         upQueries.push(
@@ -4281,5 +4274,89 @@ export class SqlServerQueryRunner
         throw new TypeORMError(
             `sqlserver driver does not support change table comment.`,
         )
+    }
+
+    private getTableCommentSql(schemaName: string, table: Table) {
+        const upsql = `	IF ((SELECT COUNT(*) FROM ::fn_listextendedproperty('MS_Description',
+				'SCHEMA', N'${schemaName}',
+				'TABLE', N'${table.name}',null,null
+				 )) > 0)
+					EXEC sp_updateextendedproperty
+                    'MS_Description', N'${table.comment}',
+                    'SCHEMA', N'${schemaName}',
+                    'TABLE', N'${table.name}'
+
+				ELSE
+					EXEC sp_addextendedproperty
+                    'MS_Description', N'${table.comment}',
+                    'SCHEMA', N'${schemaName}',
+                    'TABLE', N'${table.name}'
+				`
+
+        const downsql = `EXEC sp_dropextendedproperty
+				'MS_Description',
+				'SCHEMA', N'${schemaName}',
+				'TABLE', N'${table.name}'
+                `
+        return {
+            up: new Query(upsql),
+            down: new Query(downsql),
+        }
+    }
+
+    private getTableColumnCommentSql(schemaName: string, table: Table) {
+        const upQueries: Query[] = []
+        const downQueries: Query[] = []
+        for (const column of table.columns) {
+            if (!column.comment) continue
+            const sql = this.getColumnCommentSql(schemaName, table, column)
+            if (sql) {
+                upQueries.push(sql.up)
+                downQueries.push(sql.down)
+            }
+        }
+        return {
+            up: upQueries,
+            down: downQueries,
+        }
+    }
+
+    private getColumnCommentSql(
+        schemaName: string,
+        tableOrName: Table | string,
+        column: TableColumn,
+    ) {
+        if (!column.comment) return null
+        const tableName =
+            typeof tableOrName === "string" ? tableOrName : tableOrName.name
+
+        const upsql = `	IF ((SELECT COUNT(*) FROM ::fn_listextendedproperty('MS_Description',
+                    'SCHEMA', N'${schemaName}',
+                    'TABLE', N'${tableName}','COLUMN',N'${column.name}'
+                    )) > 0)
+                        EXEC sp_updateextendedproperty
+                        'MS_Description', N'${column.comment}',
+                        'SCHEMA', N'${schemaName}',
+                        'TABLE', N'${tableName}',
+                        'COLUMN',N'${column.name}'
+
+                        ELSE
+                        EXEC sp_addextendedproperty
+                        'MS_Description', N'${column.comment}',
+                        'SCHEMA', N'${schemaName}',
+                        'TABLE', N'${tableName}',
+                        'COLUMN',N'${column.name}'`
+
+        const downsql = `EXEC sp_dropextendedproperty
+                    'MS_Description',
+                    'SCHEMA', N'${schemaName}',
+                    'TABLE', N'${tableName}',
+                    'COLUMN',N'${column.name}'
+                    `
+
+        return {
+            up: new Query(upsql),
+            down: new Query(downsql),
+        }
     }
 }
