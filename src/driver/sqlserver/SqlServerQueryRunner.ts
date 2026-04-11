@@ -4206,11 +4206,14 @@ export class SqlServerQueryRunner
                     this.driver.options.options
                         ?.disableAsciiToUnicodeParamConversion
                 ) {
-                    return this.driver.mssql.VarChar(...parameter.params)
+                    // return this.driver.mssql.VarChar(...parameter.params)
+                    return this.driver.mssql.VarChar()
                 }
-                return this.driver.mssql.NVarChar(...parameter.params)
+                // return this.driver.mssql.NVarChar(...parameter.params)
+                return this.driver.mssql.NVarChar()
             case "nvarchar":
-                return this.driver.mssql.NVarChar(...parameter.params)
+                // return this.driver.mssql.NVarChar(...parameter.params)
+                return this.driver.mssql.NVarChar()
             case "xml":
                 return this.driver.mssql.Xml
             case "time":
