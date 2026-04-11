@@ -1,6 +1,6 @@
 {
     "name": "@ginreo/typeorm",
-    "version": "0.3.30",
+    "version": "0.3.31",
     "description": "modify by dingiyan, Addon some functions. Data-Mapper ORM for TypeScript and ES2021+. Supports MySQL/MariaDB, PostgreSQL, MS SQL Server, Oracle, SAP HANA, SQLite, MongoDB databases.",
     "homepage": "https://typeorm.io",
     "bugs": {
