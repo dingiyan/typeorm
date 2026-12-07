@@ -1092,6 +1092,12 @@ export class SqlServerDriver implements Driver {
         columns: ColumnMetadata[],
     ): string {
         const outputColumns = columns.map((column) => {
+            if (
+                column.type === "simple-json" ||
+                column.type === `simple-array`
+            ) {
+                return `${this.escape(column.databaseName)} NVARCHAR(MAX)`
+            }
             return `${this.escape(column.databaseName)} ${this.createFullType(
                 new TableColumn({
                     name: column.databaseName,
